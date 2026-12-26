@@ -1,0 +1,268 @@
+<Window x:Class="ExplorerPanel.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="clr-namespace:ExplorerPanel"
+        Title="{x:Static local:Texts.Title}" WindowStyle="None" ResizeMode="NoResize" ShowInTaskbar="False" Topmost="True"
+        ShowActivated="False" WindowStartupLocation="Manual" Width="280" Height="600"
+        FontFamily="Segoe UI" FontSize="13" UseLayoutRounding="True"
+        Background="{DynamicResource Bg}" Foreground="{DynamicResource Fg}">
+    <Window.Resources>
+        <Style x:Key="IconButton" TargetType="Button">
+            <Setter Property="Width" Value="30"/>
+            <Setter Property="Height" Value="28"/>
+            <Setter Property="FontFamily" Value="Segoe MDL2 Assets"/>
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="Foreground" Value="{DynamicResource Fg}"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="B" Background="Transparent" CornerRadius="4">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="B" Property="Background" Value="{DynamicResource Hover}"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="Grip" TargetType="Thumb">
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Thumb">
+                        <Border x:Name="B" Background="Transparent"/>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="B" Property="Background" Value="{DynamicResource Accent}"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="BarThumb" TargetType="Thumb">
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Thumb">
+                        <Border Background="Transparent">
+                            <Border x:Name="B" Background="{DynamicResource Fg}" Opacity=".3" CornerRadius="3" Margin="2"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="B" Property="Opacity" Value=".55"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <ControlTemplate x:Key="VerticalBar" TargetType="ScrollBar">
+            <Grid Background="Transparent">
+                <Track x:Name="PART_Track" Orientation="Vertical" IsDirectionReversed="True">
+                    <Track.DecreaseRepeatButton><RepeatButton Command="ScrollBar.PageUpCommand" Opacity="0" Focusable="False"/></Track.DecreaseRepeatButton>
+                    <Track.Thumb><Thumb Style="{StaticResource BarThumb}"/></Track.Thumb>
+                    <Track.IncreaseRepeatButton><RepeatButton Command="ScrollBar.PageDownCommand" Opacity="0" Focusable="False"/></Track.IncreaseRepeatButton>
+                </Track>
+            </Grid>
+        </ControlTemplate>
+        <ControlTemplate x:Key="HorizontalBar" TargetType="ScrollBar">
+            <Grid Background="Transparent">
+                <Track x:Name="PART_Track" Orientation="Horizontal">
+                    <Track.DecreaseRepeatButton><RepeatButton Command="ScrollBar.PageLeftCommand" Opacity="0" Focusable="False"/></Track.DecreaseRepeatButton>
+                    <Track.Thumb><Thumb Style="{StaticResource BarThumb}"/></Track.Thumb>
+                    <Track.IncreaseRepeatButton><RepeatButton Command="ScrollBar.PageRightCommand" Opacity="0" Focusable="False"/></Track.IncreaseRepeatButton>
+                </Track>
+            </Grid>
+        </ControlTemplate>
+        <Style TargetType="ScrollBar">
+            <Style.Triggers>
+                <Trigger Property="Orientation" Value="Vertical">
+                    <Setter Property="Width" Value="10"/>
+                    <Setter Property="MinWidth" Value="10"/>
+                    <Setter Property="Template" Value="{StaticResource VerticalBar}"/>
+                </Trigger>
+                <Trigger Property="Orientation" Value="Horizontal">
+                    <Setter Property="Height" Value="10"/>
+                    <Setter Property="MinHeight" Value="10"/>
+                    <Setter Property="Template" Value="{StaticResource HorizontalBar}"/>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+
+        <Style x:Key="Chevron" TargetType="ToggleButton">
+            <Setter Property="Focusable" Value="False"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ToggleButton">
+                        <Border Background="Transparent" Width="20">
+                            <TextBlock x:Name="T" Foreground="{DynamicResource Fg}" Text="&#xE76C;" FontFamily="Segoe MDL2 Assets" FontSize="8" Opacity=".7"
+                                       HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="T" Property="Text" Value="&#xE70D;"/>
+                            </Trigger>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="T" Property="Opacity" Value="1"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style TargetType="TreeViewItem">
+            <Setter Property="IsExpanded" Value="{Binding IsExpanded, Mode=TwoWay}"/>
+            <Setter Property="IsSelected" Value="{Binding IsSelected, Mode=TwoWay}"/>
+            <Setter Property="Foreground" Value="{DynamicResource Fg}"/>
+            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+            <EventSetter Event="RequestBringIntoView" Handler="OnBringIntoView"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="TreeViewItem">
+                        <StackPanel>
+                            <Border x:Name="Row" Background="Transparent" BorderBrush="Transparent" BorderThickness="1" CornerRadius="4" Height="26">
+                                <DockPanel>
+                                    <ToggleButton x:Name="Exp" DockPanel.Dock="Left" Style="{StaticResource Chevron}"
+                                                  IsChecked="{Binding IsExpanded, RelativeSource={RelativeSource TemplatedParent}}"/>
+                                    <ContentPresenter x:Name="PART_Header" ContentSource="Header" VerticalAlignment="Center"/>
+                                </DockPanel>
+                            </Border>
+                            <ItemsPresenter x:Name="Items" Margin="14,0,0,0" Visibility="Collapsed"/>
+                        </StackPanel>
+                        <ControlTemplate.Triggers>
+                            <Trigger SourceName="Row" Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Row" Property="Background" Value="{DynamicResource Hover}"/>
+                            </Trigger>
+                            <Trigger Property="IsSelected" Value="True">
+                                <Setter TargetName="Row" Property="Background" Value="{DynamicResource Selected}"/>
+                            </Trigger>
+                            <Trigger Property="Tag" Value="drop">
+                                <Setter TargetName="Row" Property="Background" Value="{DynamicResource Selected}"/>
+                                <Setter TargetName="Row" Property="BorderBrush" Value="{DynamicResource Accent}"/>
+                            </Trigger>
+                            <Trigger Property="HasItems" Value="False">
+                                <Setter TargetName="Exp" Property="Visibility" Value="Hidden"/>
+                            </Trigger>
+                            <Trigger Property="IsExpanded" Value="True">
+                                <Setter TargetName="Items" Property="Visibility" Value="Visible"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style TargetType="ListBoxItem">
+            <Setter Property="Foreground" Value="{DynamicResource Fg}"/>
+            <Setter Property="ToolTip" Value="{Binding Path}"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ListBoxItem">
+                        <Border x:Name="B" Background="Transparent" CornerRadius="4" Padding="8,4">
+                            <ContentPresenter/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="B" Property="Background" Value="{DynamicResource Hover}"/>
+                            </Trigger>
+                            <Trigger Property="IsSelected" Value="True">
+                                <Setter TargetName="B" Property="Background" Value="{DynamicResource Selected}"/>
+                            </Trigger>
+                            <Trigger Property="Tag" Value="drop">
+                                <Setter TargetName="B" Property="Background" Value="{DynamicResource Selected}"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <HierarchicalDataTemplate x:Key="FolderTemplate" ItemsSource="{Binding Children}">
+            <StackPanel Orientation="Horizontal" ToolTip="{Binding Path}">
+                <Image Source="{Binding Icon}" Width="16" Height="16" Margin="2,0,6,0" RenderOptions.BitmapScalingMode="HighQuality"/>
+                <TextBlock Text="{Binding Name}" Margin="0,0,8,0"/>
+            </StackPanel>
+        </HierarchicalDataTemplate>
+
+        <ContextMenu x:Key="FolderMenu">
+            <MenuItem Header="{x:Static local:Texts.Open}" Click="OnMenuOpen"/>
+            <MenuItem Header="{x:Static local:Texts.Pin}" Click="OnMenuPin"/>
+            <MenuItem Header="{x:Static local:Texts.Reveal}" Click="OnMenuReveal"/>
+            <MenuItem Header="{x:Static local:Texts.CopyPath}" Click="OnMenuCopy"/>
+        </ContextMenu>
+    </Window.Resources>
+
+    <Grid>
+        <DockPanel Margin="6,4,6,6">
+            <Grid x:Name="Header" DockPanel.Dock="Top" Background="Transparent" Cursor="SizeAll" Height="32"
+                  ToolTip="{x:Static local:Texts.HeaderTip}" MouseLeftButtonDown="OnHeaderDown">
+                <TextBlock Text="{x:Static local:Texts.Title}" FontWeight="SemiBold" VerticalAlignment="Center" Margin="8,0"/>
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Cursor="Arrow">
+                    <Button Style="{StaticResource IconButton}" Content="&#xE712;" ToolTip="{x:Static local:Texts.SettingsTip}" Click="OnSettings"/>
+                    <Button Style="{StaticResource IconButton}" Content="&#xE921;" ToolTip="{x:Static local:Texts.HideTip}" Click="OnHide"/>
+                </StackPanel>
+            </Grid>
+            <Border DockPanel.Dock="Top" Margin="2,2,2,8" CornerRadius="4" Background="{DynamicResource Field}"
+                    BorderBrush="{DynamicResource Line}" BorderThickness="1">
+                <Grid>
+                    <TextBlock x:Name="Hint" Text="{x:Static local:Texts.FindFolder}" Opacity=".6" Margin="10,0" VerticalAlignment="Center" IsHitTestVisible="False"/>
+                    <TextBox x:Name="Query" Background="Transparent" BorderThickness="0" Padding="6,6" Margin="0,0,28,0"
+                             Foreground="{DynamicResource Fg}" CaretBrush="{DynamicResource Fg}"
+                             TextChanged="OnQueryChanged" KeyDown="OnQueryKey" AutomationProperties.Name="{x:Static local:Texts.FindFolder}"/>
+                    <Button x:Name="Clear" Style="{StaticResource IconButton}" Content="&#xE711;" ToolTip="{x:Static local:Texts.Clear}" Width="26"
+                            HorizontalAlignment="Right" Visibility="Collapsed" Click="OnClear"/>
+                </Grid>
+            </Border>
+            <StackPanel x:Name="FavoritesArea" DockPanel.Dock="Top" Background="Transparent">
+                <TextBlock Text="{x:Static local:Texts.Favorites}" FontSize="11" Opacity=".7" Margin="8,0,8,4"/>
+                <TextBlock x:Name="FavoritesHint" Text="{x:Static local:Texts.FavoritesHint}" Opacity=".6"
+                           Margin="8,2,8,6" TextWrapping="Wrap" Visibility="Collapsed"/>
+                <Grid>
+                    <TreeView x:Name="Favorites" Background="Transparent" BorderThickness="0" Padding="0"
+                              ContextMenu="{StaticResource FolderMenu}" ContextMenuOpening="OnMenuOpening"
+                              PreviewMouseLeftButtonDown="OnFolderDown" PreviewMouseRightButtonDown="OnRightDown"
+                              KeyDown="OnListKey" TreeViewItem.Selected="OnTreeSelected"
+                              ItemTemplate="{StaticResource FolderTemplate}"/>
+                    <Border x:Name="DropLine" Height="2" VerticalAlignment="Top" Background="{DynamicResource Accent}"
+                            IsHitTestVisible="False" Visibility="Collapsed"/>
+                </Grid>
+                <Border Height="1" Background="{DynamicResource Line}" Margin="2,6,2,8"/>
+            </StackPanel>
+            <TextBlock x:Name="Status" DockPanel.Dock="Top" Opacity=".7" Margin="8,0,8,6" TextWrapping="Wrap" Visibility="Collapsed"/>
+            <Grid>
+                <TreeView x:Name="Tree" Background="Transparent" BorderThickness="0" Padding="0"
+                          ContextMenu="{StaticResource FolderMenu}" ContextMenuOpening="OnMenuOpening"
+                          PreviewMouseLeftButtonDown="OnFolderDown" PreviewMouseRightButtonDown="OnRightDown"
+                          KeyDown="OnListKey" TreeViewItem.Selected="OnTreeSelected"
+                          ItemTemplate="{StaticResource FolderTemplate}"/>
+                <ListBox x:Name="Results" Background="Transparent" BorderThickness="0" Padding="0" Visibility="Collapsed"
+                         ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                         ContextMenu="{StaticResource FolderMenu}" ContextMenuOpening="OnMenuOpening"
+                         PreviewMouseLeftButtonDown="OnFolderDown" PreviewMouseRightButtonDown="OnRightDown" KeyDown="OnListKey">
+                    <ListBox.ItemTemplate>
+                        <DataTemplate>
+                            <DockPanel>
+                                <Image Source="{Binding Icon}" Width="16" Height="16" Margin="0,0,8,0" DockPanel.Dock="Left"/>
+                                <StackPanel>
+                                    <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis"/>
+                                    <TextBlock Text="{Binding Parent}" FontSize="11" Opacity=".65" TextTrimming="CharacterEllipsis"/>
+                                </StackPanel>
+                            </DockPanel>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+            </Grid>
+        </DockPanel>
+        <Border x:Name="Edge" BorderBrush="{DynamicResource Line}" BorderThickness="1,0,0,0" IsHitTestVisible="False"/>
+        <Thumb x:Name="WidthGrip" Style="{StaticResource Grip}" Width="5" Cursor="SizeWE" HorizontalAlignment="Left"
+               DragDelta="OnWidthDrag" DragCompleted="OnResized"/>
+        <Thumb x:Name="HeightGrip" Style="{StaticResource Grip}" Height="5" Cursor="SizeNS" VerticalAlignment="Bottom"
+               ToolTip="{x:Static local:Texts.FullHeightTip}"
+               DragDelta="OnHeightDrag" DragCompleted="OnResized" MouseDoubleClick="OnFullHeight"/>
+    </Grid>
+</Window>
