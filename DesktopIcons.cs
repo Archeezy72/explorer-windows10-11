@@ -94,6 +94,20 @@ internal sealed class DesktopIcons(string file)
         }
     }
 
+    /// <summary>Ждёт появления панели задач и значков, но не дольше полуминуты.</summary>
+    public static async Task Ready()
+    {
+        int last = -1;
+        for (int i = 0; i < 60; i++)
+        {
+            // Пустой стол тоже бывает, поэтому важно лишь, что число значков перестало меняться.
+            int count = FindWindow("Shell_TrayWnd", null) == IntPtr.Zero ? -1 : (await Task.Run(DesktopView.Read))?.Count ?? -1;
+            if (count >= 0 && count == last) return;
+            last = count;
+            await Task.Delay(500);
+        }
+    }
+
     /// <summary>Значки из-под панели переезжают в ближайшее свободное место, остальные стоят где стояли.</summary>
     private static Dictionary<string, POINT> Fit(Dictionary<string, POINT> original, RECT strip)
     {

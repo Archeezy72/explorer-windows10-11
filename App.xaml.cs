@@ -7,7 +7,7 @@ public partial class App : Application
     private Mutex? _mutex;
     private EventWaitHandle? _show, _exit;
 
-    protected override void OnStartup(StartupEventArgs e)
+    protected override async void OnStartup(StartupEventArgs e)
     {
         base.OnStartup(e);
         _show = new EventWaitHandle(false, EventResetMode.AutoReset, @"Local\ExplorerPanel.Show");
@@ -23,11 +23,15 @@ public partial class App : Application
             return;
         }
 
+        // При входе в Windows нас запускают раньше, чем проводник покажет панель задач и расставит значки.
+        if (e.Args.Contains(AutoStart.Argument)) await DesktopIcons.Ready();
+
         var window = new MainWindow();
         MainWindow = window;
         Listen(_show, window.ShowPanel);
         Listen(_exit, window.Close);
         window.Show();
+        AutoStart.Upgrade();
     }
 
     protected override void OnSessionEnding(SessionEndingCancelEventArgs e)

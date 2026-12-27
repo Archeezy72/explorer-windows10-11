@@ -572,7 +572,7 @@ public partial class MainWindow : Window
             Rebuild(() => FolderNode.ShowFiles = _settings.ShowFiles = !_settings.ShowFiles));
         Add(Texts.ShowHidden, _settings.ShowHidden, () =>
             Rebuild(() => FolderNode.ShowHidden = _settings.ShowHidden = !_settings.ShowHidden));
-        Add(Texts.AutoStart, Settings.AutoStart, () => Settings.AutoStart = !Settings.AutoStart);
+        Add(Texts.AutoStart, AutoStart.Enabled, () => AutoStart.Enabled = !AutoStart.Enabled);
         menu.Items.Add(new Separator());
         Add(Texts.Exit, false, Close);
         menu.IsOpen = true;

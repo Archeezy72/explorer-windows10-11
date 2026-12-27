@@ -9,8 +9,6 @@ public sealed class Settings
     private static readonly string FilePath = Environment.GetEnvironmentVariable("EXPLORER_PANEL_SETTINGS") ?? Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "ExplorerPanel", "settings.json");
     public static string IconsPath => Path.Combine(Path.GetDirectoryName(FilePath)!, "desktop-icons.json");
-    private const string RunKey = @"Software\Microsoft\Windows\CurrentVersion\Run";
-    private const string RunName = "ExplorerPanel";
 
     public bool OnLeft { get; set; }
     public string? Monitor { get; set; }
@@ -46,21 +44,6 @@ public sealed class Settings
             File.WriteAllText(FilePath, JsonSerializer.Serialize(this));
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException) { }
-    }
-
-    public static bool AutoStart
-    {
-        get
-        {
-            using var key = Registry.CurrentUser.OpenSubKey(RunKey);
-            return key?.GetValue(RunName) != null;
-        }
-        set
-        {
-            using var key = Registry.CurrentUser.CreateSubKey(RunKey);
-            if (value) key.SetValue(RunName, $"\"{Environment.ProcessPath}\"");
-            else key.DeleteValue(RunName, false);
-        }
     }
 
     public static bool LightTheme
